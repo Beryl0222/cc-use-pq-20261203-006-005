@@ -1,0 +1,134 @@
+{
+  "book": "same-surname-book",
+  "revision": 1,
+  "sources": [
+    {"id": "loan-card", "title": "早期借展卡", "edition": 1},
+    {"id": "roster", "title": "后录作者名单", "edition": 2},
+    {"id": "draft", "title": "译稿", "edition": 1},
+    {"id": "autograph", "title": "本人留名手写卡", "edition": 1}
+  ],
+  "sections": [
+    {"id": "room-a", "label": "山房印作"},
+    {"id": "room-b", "label": "溪岸石刻"},
+    {"id": "room-c", "label": "待考残件"}
+  ],
+  "entities": [
+    {
+      "id": "work-pine",
+      "kind": "work",
+      "names": {"zh": ["松风"], "fr": ["Vent de pin"]},
+      "sections": ["room-a"]
+    },
+    {
+      "id": "work-crane",
+      "kind": "work",
+      "names": {"zh": ["鹤涧"], "fr": ["Vallée de grue"]},
+      "sections": ["room-b"]
+    },
+    {
+      "id": "work-stelae",
+      "kind": "work",
+      "names": {"zh": ["残碣"], "fr": ["Stèle brisée"]},
+      "sections": ["room-c"]
+    },
+    {
+      "id": "shared-person",
+      "kind": "person",
+      "names": {"zh": ["何舟"], "fr": ["He Zhou"]},
+      "sections": []
+    },
+    {
+      "id": "other-person",
+      "kind": "person",
+      "names": {"zh": ["林岫"], "fr": ["Lin Xiu"]},
+      "sections": []
+    },
+    {
+      "id": "stone-mat",
+      "kind": "material",
+      "names": {"zh": ["青田石"], "fr": ["pierre de Qingtian"]},
+      "sections": []
+    }
+  ],
+  "facts": [
+    {
+      "id": "pine-author-old",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 A-7 登记作者为 He Zhou"
+    },
+    {
+      "id": "pine-author-denial-old",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "other-person",
+      "polarity": "denied",
+      "source": "loan-card",
+      "quotation": "借展卡 A-7 注明并非林岫所作"
+    },
+    {
+      "id": "pine-wrong-attribution-old",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "other-person",
+      "polarity": "asserted",
+      "source": "draft",
+      "quotation": "旧刊译稿一度把松风系于林岫"
+    },
+    {
+      "id": "pine-material-old",
+      "work": "work-pine",
+      "predicate": "material",
+      "target": "stone-mat",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 A-7 材质为青田石"
+    },
+    {
+      "id": "crane-author-old",
+      "work": "work-crane",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 B-3 登记作者为 He Zhou"
+    },
+    {
+      "id": "stelae-author-old",
+      "work": "work-stelae",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 C-1 登记作者为 He Zhou"
+    },
+    {
+      "id": "stelae-author-denial-old",
+      "work": "work-stelae",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "denied",
+      "source": "roster",
+      "quotation": "后录名单对 C-1 是否何舟所作存疑"
+    }
+  ],
+  "passages": {
+    "zh": [
+      {"id": "za1", "section": "room-a", "text": "《松风》作者为何舟。", "required": true, "voice": "catalogue"},
+      {"id": "za2", "section": "room-a", "text": "《松风》材质为青田石。", "required": true, "voice": "catalogue"},
+      {"id": "za3", "section": "room-a", "text": "《松风》作者并非林岫。", "required": true, "voice": "catalogue"},
+      {"id": "zb1", "section": "room-b", "text": "《鹤涧》作者为何舟。", "required": true, "voice": "catalogue"},
+      {"id": "zc1", "section": "room-c", "text": "《残碣》作者为何舟。", "required": true, "voice": "catalogue"}
+    ],
+    "fr": [
+      {"id": "fa1", "section": "room-a", "text": "«Vent de pin» oeuvre de He Zhou.", "required": true, "voice": "catalogue"},
+      {"id": "fa2", "section": "room-a", "text": "«Vent de pin» en pierre de Qingtian.", "required": true, "voice": "catalogue"},
+      {"id": "fa3", "section": "room-a", "text": "«Vent de pin» pas l'oeuvre de Lin Xiu.", "required": true, "voice": "catalogue"},
+      {"id": "fb1", "section": "room-b", "text": "«Vallée de grue» oeuvre de He Zhou.", "required": true, "voice": "catalogue"},
+      {"id": "fc1", "section": "room-c", "text": "«Stèle brisée» oeuvre de He Zhou.", "required": true, "voice": "catalogue"}
+    ]
+  }
+}

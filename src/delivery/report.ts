@@ -1,17 +1,26 @@
 
 import {languages} from '../contract/model.js';
 import type {Edition} from '../review/edition.js';
+import {IdentityResolver} from '../review/identity.js';
 import {reviewActivity, type Journal} from '../review/journal.js';
 import {readiness} from './release.js';
 
 export function report(edition: Edition, journal: Journal) {
   const activity = reviewActivity(edition, journal);
+  const identity = new IdentityResolver(edition.catalogue);
+  const identityReview = identity.hasBook
+    ? {
+        audit: identity.audit(edition.readings),
+        pairGrounding: identity.grounding(edition.pairs, edition.readings),
+      }
+    : null;
   return {
     book: edition.catalogue.book,
     revision: edition.catalogue.revision,
     sourceHash: edition.sourceHash,
     reportHash: edition.reportHash,
     review: activity,
+    identity: identityReview,
     sections: readiness(edition, journal, {mode: 'selected-ready', sections: []}),
     pairs: edition.pairs,
     readings: languages.flatMap(language => edition.readings[language].map(v => ({

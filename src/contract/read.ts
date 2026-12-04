@@ -1,8 +1,9 @@
 
 import {
-  defaultRules, entityKinds, languages, predicates, targets,
-  type AlignmentRules, type Catalogue, type Entity, type Fact, type Language,
-  type Pairing, type Passage, type Section, type Source,
+  defaultRules, entityKinds, evidenceKinds, languages, predicates, targets,
+  type AlignmentRules, type Catalogue, type Entity, type Fact,
+  type IdentityBook, type IdentityEvidence, type IdentityMerge, type IdentityRecord, type IdentitySplit,
+  type Language, type Pairing, type Passage, type Section, type Source,
 } from './model.js';
 
 export function requireValue(condition: unknown, message: string): asserts condition {
@@ -165,8 +166,111 @@ function readPassages(input: unknown, sections: Set<string>): Passage[] {
   }), p => p.id, '讲述段');
 }
 
+function readIdentityEvidence(
+  input: unknown,
+  entities: Map<string, Entity>,
+  sources: Set<string>,
+): IdentityEvidence {
+  const d = shape(input, ['id', 'kind', 'supports', 'work', 'source', 'quotation', 'note'], [], '身份证据');
+  const kind = oneOf(d.kind, evidenceKinds, '证据种类');
+  const supports = d.supports === null ? null : key(d.supports, '证据指向作者');
+  if (supports !== null) requireValue(entities.get(supports)?.kind === 'person', '证据须指向已登记作者');
+  // 译稿称谓只保存旧刊写法，没有资格指认作者或让两条材料互相确证。
+  requireValue(!(kind === 'translated-draft' && supports !== null),
+    '身份证据无互证资格：译稿称谓不能指向具体作者');
+  if (d.work !== null) {
+    const work = key(d.work, '证据关联作品');
+    requireValue(entities.get(work)?.kind === 'work', '证据关联的作品未登记');
+  }
+  requireValue(sources.has(key(d.source, '证据来源')), '证据来源未登记');
+  return {
+    id: key(d.id, '身份证据'),
+    kind,
+    supports,
+    work: d.work === null ? null : key(d.work, '证据关联作品'),
+    source: key(d.source, '证据来源'),
+    quotation: text(d.quotation, '证据引文', 1500),
+    note: text(d.note, '证据说明'),
+  };
+}
+
+function readIdentityRecord(input: unknown): IdentityRecord {
+  const d = shape(input, ['id', 'kind', 'names', 'legacy'], [], '身份记录');
+  const names = shape(d.names, languages, [], '身份别名');
+  return {
+    id: key(d.id, '身份记录'),
+    kind: oneOf(d.kind, entityKinds, '身份类别'),
+    names: {
+      zh: unique(entries(names.zh, '身份别名', 1, 24, item => text(item, '原始别名', 90)),
+        value => value.normalize('NFKC').toLowerCase(), '身份别名'),
+      fr: unique(entries(names.fr, '身份别名', 1, 24, item => text(item, '原始别名', 90)),
+        value => value.normalize('NFKC').toLowerCase(), '身份别名'),
+    },
+    legacy: flag(d.legacy, '旧合并标记'),
+  };
+}
+
+function readIdentityBook(
+  input: unknown,
+  entities: Map<string, Entity>,
+  sources: Set<string>,
+): IdentityBook {
+  const d = shape(input, ['records', 'evidence', 'splits', 'merges'], [], '身份册');
+  const records = unique(entries(d.records, '身份记录', 1, 900, readIdentityRecord),
+    r => r.id, '身份记录');
+  const recordIds = new Set(records.map(r => r.id));
+  for (const record of records) {
+    requireValue(entities.has(record.id), '身份记录须对应名录条目：' + record.id);
+    requireValue(entities.get(record.id)!.kind === record.kind, '身份记录类别与名录不符：' + record.id);
+  }
+  const evidence = unique(entries(d.evidence, '身份证据', 0, 4500,
+    item => readIdentityEvidence(item, entities, sources)), e => e.id, '身份证据');
+  const evidenceIds = new Set(evidence.map(e => e.id));
+  const readSplit = (raw: unknown): IdentitySplit => {
+    const s = shape(raw, ['id', 'from', 'into', 'status', 'basis', 'evidence'], [], '身份拆分');
+    const from = key(s.from, '拆分前记录');
+    const into = idList(s.into, '拆分后作者', 12);
+    requireValue(recordIds.has(from) && records.find(r => r.id === from)?.legacy,
+      '拆分起点须是旧合并记录：' + from);
+    requireValue(into.length >= 2, '拆分至少产生两位作者');
+    requireValue(into.every(id => recordIds.has(id) && !records.find(r => r.id === id)?.legacy),
+      '拆分目标须是现行作者记录');
+    const cited = idList(s.evidence, '拆分证据', 60);
+    requireValue(cited.every(id => evidenceIds.has(id)), '拆分引用了未登记证据');
+    return {
+      id: key(s.id, '身份拆分'),
+      from,
+      into,
+      status: oneOf(s.status, ['confirmed', 'ambiguous'] as const, '拆分状态'),
+      basis: text(s.basis, '拆分依据', 1000),
+      evidence: cited,
+    };
+  };
+  const readMerge = (raw: unknown): IdentityMerge => {
+    const m = shape(raw, ['id', 'from', 'into', 'basis', 'evidence'], [], '身份合并');
+    const from = idList(m.from, '合并前记录', 12);
+    const into = key(m.into, '合并后记录');
+    requireValue(from.length >= 2, '合并至少涉及两条记录');
+    requireValue(from.every(id => recordIds.has(id)), '合并起点未登记');
+    requireValue(recordIds.has(into) && !from.includes(into), '合并目标无效');
+    const cited = idList(m.evidence, '合并证据', 60);
+    requireValue(cited.every(id => evidenceIds.has(id)), '合并引用了未登记证据');
+    return {id: key(m.id, '身份合并'), from, into, basis: text(m.basis, '合并依据', 1000), evidence: cited};
+  };
+  const splits = unique(entries(d.splits, '身份拆分', 0, 300, readSplit), s => s.id, '身份拆分');
+  const merges = unique(entries(d.merges, '身份合并', 0, 300, readMerge), m => m.id, '身份合并');
+  // 同一条旧记录最多被一条拆分处理，避免互斥归属。
+  const splitFrom = new Set<string>();
+  for (const split of splits) {
+    requireValue(!splitFrom.has(split.from), '旧记录被重复拆分：' + split.from);
+    splitFrom.add(split.from);
+  }
+  return {records, evidence, splits, merges};
+}
+
 export function readCatalogue(input: unknown): Catalogue {
-  const d = shape(input, ['book', 'revision', 'sources', 'entities', 'facts', 'sections', 'passages'], [], '册');
+  const d = shape(input, ['book', 'revision', 'sources', 'entities', 'facts', 'sections', 'passages'],
+    ['identities'], '册');
   const sources = unique(entries(d.sources, '来源', 1, 450, readSource), s => s.id, '来源');
   const sections = unique(entries(d.sections, '展区', 1, 40, readSection), s => s.id, '展区');
   const scope = new Set(sections.map(s => s.id));
@@ -177,6 +281,8 @@ export function readCatalogue(input: unknown): Catalogue {
   const facts = unique(entries(d.facts, '事实', 0, 4500, item => readFact(item, entityMap, sourceSet)),
     item => item.id, '事实');
   const passages = shape(d.passages, languages, [], '讲述语言');
+  const identities = d.identities === undefined ? undefined :
+    readIdentityBook(d.identities, entityMap, sourceSet);
   return {
     book: key(d.book, '册编号'),
     revision: integer(d.revision, 1, Number.MAX_SAFE_INTEGER, '册版次'),
@@ -185,6 +291,7 @@ export function readCatalogue(input: unknown): Catalogue {
     facts,
     sections,
     passages: {zh: readPassages(passages.zh, scope), fr: readPassages(passages.fr, scope)},
+    identities,
   };
 }
 

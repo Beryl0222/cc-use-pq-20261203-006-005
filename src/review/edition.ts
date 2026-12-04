@@ -17,7 +17,17 @@ export interface Edition {
 }
 
 export function edition(catalogue: Catalogue, rules: AlignmentRules): Edition {
-  const sourceHash = hash({catalogue, rules});
+  const sourceHash = hash({
+    book: catalogue.book,
+    revision: catalogue.revision,
+    sources: catalogue.sources,
+    entities: catalogue.entities,
+    facts: catalogue.facts,
+    sections: catalogue.sections,
+    passages: catalogue.passages,
+    identities: catalogue.identities ?? null,
+    rules,
+  });
   const readings = readBook(catalogue);
   const pairs = align(catalogue, readings, rules);
   const issues = inspect(readings, pairs);

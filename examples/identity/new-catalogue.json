@@ -1,0 +1,237 @@
+{
+  "book": "same-surname-book",
+  "revision": 2,
+  "sources": [
+    {"id": "loan-card", "title": "早期借展卡", "edition": 1},
+    {"id": "roster", "title": "后录作者名单", "edition": 2},
+    {"id": "draft", "title": "译稿", "edition": 1},
+    {"id": "autograph", "title": "本人留名手写卡", "edition": 1}
+  ],
+  "sections": [
+    {"id": "room-a", "label": "山房印作"},
+    {"id": "room-b", "label": "溪岸石刻"},
+    {"id": "room-c", "label": "待考残件"}
+  ],
+  "entities": [
+    {
+      "id": "work-pine",
+      "kind": "work",
+      "names": {"zh": ["松风"], "fr": ["Vent de pin"]},
+      "sections": ["room-a"]
+    },
+    {
+      "id": "work-crane",
+      "kind": "work",
+      "names": {"zh": ["鹤涧"], "fr": ["Vallée de grue"]},
+      "sections": ["room-b"]
+    },
+    {
+      "id": "work-stelae",
+      "kind": "work",
+      "names": {"zh": ["残碣"], "fr": ["Stèle brisée"]},
+      "sections": ["room-c"]
+    },
+    {
+      "id": "shared-person",
+      "kind": "person",
+      "names": {"zh": ["何舟"], "fr": ["He Zhou"]},
+      "sections": []
+    },
+    {
+      "id": "he-zhou-elder",
+      "kind": "person",
+      "names": {"zh": ["何舟山房"], "fr": ["He Zhou Shanfang"]},
+      "sections": []
+    },
+    {
+      "id": "he-zhou-younger",
+      "kind": "person",
+      "names": {"zh": ["何舟溪岸"], "fr": ["He Zhou Xian"]},
+      "sections": []
+    },
+    {
+      "id": "other-person",
+      "kind": "person",
+      "names": {"zh": ["林岫"], "fr": ["Lin Xiu"]},
+      "sections": []
+    },
+    {
+      "id": "stone-mat",
+      "kind": "material",
+      "names": {"zh": ["青田石"], "fr": ["pierre de Qingtian"]},
+      "sections": []
+    }
+  ],
+  "facts": [
+    {
+      "id": "pine-author-elder",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "he-zhou-elder",
+      "polarity": "asserted",
+      "source": "autograph",
+      "quotation": "借展卡 A-7 登记作者为 He Zhou"
+    },
+    {
+      "id": "pine-author-roster",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "he-zhou-elder",
+      "polarity": "asserted",
+      "source": "roster",
+      "quotation": "后录名单按作品年代列山房何舟"
+    },
+    {
+      "id": "pine-author-denial-new",
+      "work": "work-pine",
+      "predicate": "author",
+      "target": "other-person",
+      "polarity": "denied",
+      "source": "loan-card",
+      "quotation": "借展卡 A-7 注明并非林岫所作"
+    },
+    {
+      "id": "pine-material-new",
+      "work": "work-pine",
+      "predicate": "material",
+      "target": "stone-mat",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 A-7 材质为青田石"
+    },
+    {
+      "id": "crane-author-younger",
+      "work": "work-crane",
+      "predicate": "author",
+      "target": "he-zhou-younger",
+      "polarity": "asserted",
+      "source": "autograph",
+      "quotation": "借展卡 B-3 登记作者为 He Zhou"
+    },
+    {
+      "id": "stelae-author-legacy-assert",
+      "work": "work-stelae",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "asserted",
+      "source": "loan-card",
+      "quotation": "借展卡 C-1 登记作者为 He Zhou"
+    },
+    {
+      "id": "stelae-author-legacy-denial",
+      "work": "work-stelae",
+      "predicate": "author",
+      "target": "shared-person",
+      "polarity": "denied",
+      "source": "roster",
+      "quotation": "后录名单对 C-1 是否何舟所作存疑"
+    }
+  ],
+  "passages": {
+    "zh": [
+      {"id": "za1", "section": "room-a", "text": "《松风》作者为何舟。", "required": true, "voice": "catalogue"},
+      {"id": "za2", "section": "room-a", "text": "《松风》材质为青田石。", "required": true, "voice": "catalogue"},
+      {"id": "za3", "section": "room-a", "text": "《松风》作者并非林岫。", "required": true, "voice": "catalogue"},
+      {"id": "zb1", "section": "room-b", "text": "《鹤涧》作者为何舟。", "required": true, "voice": "catalogue"},
+      {"id": "zc1", "section": "room-c", "text": "《残碣》作者为何舟。", "required": true, "voice": "catalogue"}
+    ],
+    "fr": [
+      {"id": "fa1", "section": "room-a", "text": "«Vent de pin» oeuvre de He Zhou.", "required": true, "voice": "catalogue"},
+      {"id": "fa2", "section": "room-a", "text": "«Vent de pin» en pierre de Qingtian.", "required": true, "voice": "catalogue"},
+      {"id": "fa3", "section": "room-a", "text": "«Vent de pin» pas l'oeuvre de Lin Xiu.", "required": true, "voice": "catalogue"},
+      {"id": "fb1", "section": "room-b", "text": "«Vallée de grue» oeuvre de He Zhou.", "required": true, "voice": "catalogue"},
+      {"id": "fc1", "section": "room-c", "text": "«Stèle brisée» oeuvre de He Zhou.", "required": true, "voice": "catalogue"}
+    ]
+  },
+  "identities": {
+    "records": [
+      {"id": "shared-person", "kind": "person", "names": {"zh": ["何舟"], "fr": ["He Zhou"]}, "legacy": true},
+      {"id": "he-zhou-elder", "kind": "person", "names": {"zh": ["何舟山房"], "fr": ["He Zhou Shanfang"]}, "legacy": false},
+      {"id": "he-zhou-younger", "kind": "person", "names": {"zh": ["何舟溪岸"], "fr": ["He Zhou Xian"]}, "legacy": false}
+    ],
+    "evidence": [
+      {
+        "id": "ev-pine-autograph",
+        "kind": "autograph-card",
+        "supports": "he-zhou-elder",
+        "work": "work-pine",
+        "source": "autograph",
+        "quotation": "《松风》匣内手写卡落款山房何舟，年代在前",
+        "note": "本人留名，可独立指认"
+      },
+      {
+        "id": "ev-pine-roster",
+        "kind": "later-roster",
+        "supports": "he-zhou-elder",
+        "work": "work-pine",
+        "source": "roster",
+        "quotation": "后录名单把 A-7 系于山房何舟",
+        "note": "转引旧登记，须与手写卡配合"
+      },
+      {
+        "id": "ev-pine-draft",
+        "kind": "translated-draft",
+        "supports": null,
+        "work": "work-pine",
+        "source": "draft",
+        "quotation": "译稿沿旧卡写作 He Zhou",
+        "note": "仅保存旧刊写法，无互证资格"
+      },
+      {
+        "id": "ev-crane-autograph",
+        "kind": "autograph-card",
+        "supports": "he-zhou-younger",
+        "work": "work-crane",
+        "source": "autograph",
+        "quotation": "《鹤涧》底座手写卡落款溪岸何舟，年代在后",
+        "note": "本人留名，可独立指认"
+      },
+      {
+        "id": "ev-crane-draft",
+        "kind": "translated-draft",
+        "supports": null,
+        "work": "work-crane",
+        "source": "draft",
+        "quotation": "译稿沿旧卡写作 He Zhou",
+        "note": "仅保存旧刊写法，无互证资格"
+      },
+      {
+        "id": "ev-stelae-roster",
+        "kind": "later-roster",
+        "supports": "he-zhou-elder",
+        "work": "work-stelae",
+        "source": "roster",
+        "quotation": "后录名单把残碣 C-1 暂系山房何舟",
+        "note": "只有转引，没有手写卡，不能定位"
+      },
+      {
+        "id": "ev-stelae-draft",
+        "kind": "translated-draft",
+        "supports": null,
+        "work": "work-stelae",
+        "source": "draft",
+        "quotation": "译稿沿旧卡写作 He Zhou",
+        "note": "仅保存旧刊写法，无互证资格"
+      }
+    ],
+    "splits": [
+      {
+        "id": "split-hezhou",
+        "from": "shared-person",
+        "into": ["he-zhou-elder", "he-zhou-younger"],
+        "status": "ambiguous",
+        "basis": "松风、鹤涧可凭手写卡落款与年代区分两位同姓工艺师；残碣只有后录名单，须保留歧义。译稿称谓一律不参与互证。",
+        "evidence": [
+          "ev-pine-autograph",
+          "ev-pine-roster",
+          "ev-pine-draft",
+          "ev-crane-autograph",
+          "ev-crane-draft",
+          "ev-stelae-roster",
+          "ev-stelae-draft"
+        ]
+      }
+    ],
+    "merges": []
+  }
+}

@@ -11,6 +11,7 @@ import {concordance} from './review/concordance.js';
 import {search} from './linguistics/search.js';
 import {compareEditions, edition, type Edition} from './review/edition.js';
 import {emptyJournal, head, readJournal, record} from './review/journal.js';
+import {migrate} from './review/migration.js';
 
 async function loadEdition(file: string, ruleFile?: string) {
   const [bundle, configuration] = await Promise.all([inputFile(file), ruleFile ? inputFile(ruleFile) : {}]);
@@ -86,6 +87,27 @@ const commands = {
     return {changedSections: diff.sectionStates.filter(s => s.state !== 'unchanged').map(s => s.section)};
   },
 
+  async migrate(args: string[]) {
+    count(args, 4, 1);
+    const [oldFile, newFile, journalFile, destination, ruleFile] = args;
+    differentPath(destination, oldFile, newFile, journalFile, ruleFile);
+    const [before, after] = await Promise.all([loadEdition(oldFile, ruleFile), loadEdition(newFile, ruleFile)]);
+    requireValue(before.catalogue.book === after.catalogue.book, '只能迁移同一册的两个版本');
+    requireValue(before.catalogue.revision < after.catalogue.revision, '新版版次必须递增');
+    const journal = await loadJournal(journalFile, before);
+    const published = buildRelease(before, journal, {mode: 'selected-ready', sections: []})
+      .sections.map(section => section.id);
+    const data = migrate(before, after, journal, published);
+    await outputFile(destination, data);
+    return {
+      migrated: data.counts.migratedDecisions,
+      reopened: data.counts.reopenedDecisions,
+      counterpartLess: data.counts.counterpartLess,
+      gaps: data.counts.gaps,
+      affectedPublishedPassages: data.counts.affectedPublishedPassages,
+    };
+  },
+
   async search(args: string[]) {
     count(args, 3, 1);
     const [file, request, destination, ruleFile] = args;
@@ -123,6 +145,7 @@ const usage = {
   release: 'release BOOK JOURNAL REQUEST OUTPUT [RULES]',
   replay: 'replay BOOK JOURNAL OUTPUT [RULES]',
   compare: 'compare OLD NEW REPORT [RULES]',
+  migrate: 'migrate OLD NEW JOURNAL REPORT [RULES]',
   assess: 'assess BOOK EXAMPLES REPORT [RULES]',
   search: 'search BOOK QUERY REPORT [RULES]',
   concordance: 'concordance BOOK JOURNAL WORKS REPORT [RULES]',
